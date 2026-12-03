@@ -1,7 +1,13 @@
 package com.example.tecnicapomodoro.controller;
 
+import android.Manifest;
+import android.app.AlarmManager;
 import android.app.DatePickerDialog;
+import android.app.PendingIntent;
 import android.app.TimePickerDialog;
+import android.content.Intent;
+import android.content.pm.PackageManager;
+import android.os.Build;
 import android.os.Bundle;
 import android.view.Menu;
 import android.view.MenuItem;
@@ -63,6 +69,7 @@ public class SesionActivity extends AppCompatActivity {
 
         setTitle("Sesiones");
         getSupportActionBar().setDisplayHomeAsUpEnabled(true);
+        pedirPermisoNotificaciones();
         cargar();
     }
 
@@ -134,7 +141,8 @@ public class SesionActivity extends AppCompatActivity {
             s.setDuracionMin(duracion);
             repo.ejecutar(() -> repo.sesiones().insertar(s), id -> {
                 dialogo.dismiss();
-                Toast.makeText(this, "Sesión planificada", Toast.LENGTH_SHORT).show();
+                programarRecordatorio(id.intValue(), s.getTareaTitulo(), s.getFechaHora());
+                Toast.makeText(this, "Sesión planificada, te avisaremos 10 min antes", Toast.LENGTH_SHORT).show();
                 cargar();
             }, this::mostrarError);
         });
@@ -147,7 +155,10 @@ public class SesionActivity extends AppCompatActivity {
                 .setPositiveButton("Eliminar", (d, w) -> repo.ejecutar(() -> {
                     repo.sesiones().eliminar(s);
                     return true;
-                }, ok -> cargar(), this::mostrarError))
+                }, ok -> {
+                    cancelarRecordatorio(s.getId());
+                    cargar();
+                }, this::mostrarError))
                 .setNegativeButton("Cancelar", null)
                 .show();
     }
@@ -177,6 +188,38 @@ public class SesionActivity extends AppCompatActivity {
             return true;
         }
         return super.onOptionsItemSelected(item);
+    }
+
+    // RF11: programa una alarma 10 minutos antes de la sesion
+    private void programarRecordatorio(int sesionId, String tarea, long fechaHora) {
+        long horaAviso = fechaHora - 10 * 60 * 1000;
+        if (horaAviso < System.currentTimeMillis()) {
+            // si faltan menos de 10 minutos avisamos en unos segundos
+            horaAviso = System.currentTimeMillis() + 5000;
+        }
+        AlarmManager alarma = getSystemService(AlarmManager.class);
+        alarma.set(AlarmManager.RTC_WAKEUP, horaAviso, crearPendingIntent(sesionId, tarea));
+    }
+
+    private void cancelarRecordatorio(int sesionId) {
+        AlarmManager alarma = getSystemService(AlarmManager.class);
+        alarma.cancel(crearPendingIntent(sesionId, ""));
+    }
+
+    private PendingIntent crearPendingIntent(int sesionId, String tarea) {
+        Intent intent = new Intent(this, RecordatorioReceiver.class);
+        intent.putExtra("sesionId", sesionId);
+        intent.putExtra("tarea", tarea);
+        return PendingIntent.getBroadcast(this, sesionId, intent,
+                PendingIntent.FLAG_UPDATE_CURRENT | PendingIntent.FLAG_IMMUTABLE);
+    }
+
+    private void pedirPermisoNotificaciones() {
+        if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.TIRAMISU
+                && checkSelfPermission(Manifest.permission.POST_NOTIFICATIONS)
+                != PackageManager.PERMISSION_GRANTED) {
+            requestPermissions(new String[]{Manifest.permission.POST_NOTIFICATIONS}, 1);
+        }
     }
 
     private void mostrarError(String mensaje) {

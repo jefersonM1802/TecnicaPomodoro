@@ -72,6 +72,8 @@ public class PantallaPrincipalActivity extends AppCompatActivity {
             startActivity(new Intent(this, AsignaturaActivity.class));
         } else if (id == R.id.opSesiones) {
             startActivity(new Intent(this, SesionActivity.class));
+        } else if (id == R.id.opReporte) {
+            startActivity(new Intent(this, ReporteActivity.class));
         } else if (id == R.id.opConfiguracion) {
             startActivity(new Intent(this, ConfiguracionActivity.class));
         } else if (id == R.id.opCerrarSesion) {

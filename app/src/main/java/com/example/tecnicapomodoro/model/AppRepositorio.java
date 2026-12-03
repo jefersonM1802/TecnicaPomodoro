@@ -33,6 +33,7 @@ public class AppRepositorio {
     public PomodoroDao pomodoros() { return db.pomodoroDao(); }
     public SesionDao sesiones() { return db.sesionDao(); }
     public ConfiguracionDao configuracion() { return db.configuracionDao(); }
+    public ReporteDao reportes() { return db.reporteDao(); }
 
     public <T> void ejecutar(Callable<T> operacion, AlTerminar<T> exito, AlFallar error) {
         hilo.execute(() -> {

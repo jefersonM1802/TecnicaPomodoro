@@ -13,8 +13,9 @@ import androidx.room.RoomDatabase;
         Tarea.class,
         Pomodoro.class,
         SesionEstudio.class,
+        ReporteSemanal.class,
         ConfiguracionPomodoro.class
-}, version = 3, exportSchema = false)
+}, version = 4, exportSchema = false)
 public abstract class BaseDatos extends RoomDatabase {
 
     private static BaseDatos instancia;
@@ -25,6 +26,7 @@ public abstract class BaseDatos extends RoomDatabase {
     public abstract PomodoroDao pomodoroDao();
     public abstract SesionDao sesionDao();
     public abstract ConfiguracionDao configuracionDao();
+    public abstract ReporteDao reporteDao();
 
     public static synchronized BaseDatos getInstance(Context contexto) {
         if (instancia == null) {

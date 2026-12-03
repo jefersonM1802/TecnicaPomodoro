@@ -7,6 +7,7 @@ public class Progreso {
     private int minutos;
     private int meta;
     private double cumplimiento;
+    private int asignaturaId;
 
     public Progreso(String nombre, String color, int minutos, int meta, double cumplimiento) {
         this.nombre = nombre;
@@ -54,5 +55,13 @@ public class Progreso {
 
     public void setCumplimiento(double cumplimiento) {
         this.cumplimiento = cumplimiento;
+    }
+
+    public int getAsignaturaId() {
+        return asignaturaId;
+    }
+
+    public void setAsignaturaId(int asignaturaId) {
+        this.asignaturaId = asignaturaId;
     }
 }

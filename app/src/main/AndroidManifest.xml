@@ -30,6 +30,12 @@
         <activity android:name=".controller.TemporizadorActivity" />
         <activity android:name=".controller.ConfiguracionActivity" />
         <activity android:name=".controller.SesionActivity" />
+        <activity android:name=".controller.ReporteActivity" />
+        <activity android:name=".controller.HistorialActivity" />
+
+        <receiver
+            android:name=".controller.RecordatorioReceiver"
+            android:exported="false" />
     </application>
 
 </manifest>
